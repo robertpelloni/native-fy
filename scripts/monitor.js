@@ -12,7 +12,8 @@ function log(message) {
 
 log("Starting stability monitoring session...");
 
-const child = exec('cargo run --release');
+const cmd = process.env.DISPLAY || process.env.WAYLAND_DISPLAY ? 'cargo run --release' : 'xvfb-run -a cargo run --release';
+const child = exec(cmd);
 
 child.stdout.on('data', (data) => {
     if (data.includes('Performance:')) {
