@@ -1,43 +1,46 @@
 # Native-fy UI Engine
 
 **Version:** 1.0.0-rc.1
-Native-fy is an experimental Rust desktop UI runtime that skips web engines entirely: layout trees are compiled to a native scene graph rendered with `wgpu`, laid out with `taffy` (flexbox), and scripted through QuickJS (`rquickjs`) with a high-performance Python IPC bridge (`src/python_bridge.rs`). No Chromium, no WebKit, no DOM — UI is built from native node primitives driven over an MPSC `UiCommand` channel.
 
-## Architecture Highlights
-- **wgpu Scene Graph:** Low-level, hardware-accelerated instanced quad rendering pipeline with glyphon font rendering and tiny-skia SVG vector rasterization.
-- **Taffy Flexbox Engine:** Compliant Flexbox layout computation directly in Rust.
-- **QuickJS Runtime:** Ultra-lightweight JavaScript host communicating via non-blocking channels with the main loop.
-- **Consolidated Control Dashboard:** Single-page live telemetry dashboard with real-time ASCII performance meters (CPU, FPS, RAM, GPU VRAM), latency diagnostics (Bridge, Layout, Render), and service status indicators with tooltips (`[?]`).
-- **Python IPC Bridge & Server Lifecycle:** Standalone socket server on port 9090 allowing external automation, snapshot capture, dashboard toggling, and clean server shutdown (`shutdownServers`).
-- **Autonomous Self-Healing Loop:** Scrapes web pages to a structural JSON AST, generates native Rust UI code, and iterates on compilation checks.
+An experimental Rust desktop UI runtime that skips web engines entirely:
+layout trees are compiled to a native scene graph rendered with `wgpu`,
+laid out with `taffy` (flexbox), and scripted through QuickJS (`rquickjs`),
+with a Python IPC bridge (`src/python_bridge.rs`). No Chromium, no WebKit,
+no DOM — UI is built from native node primitives driven over an MPSC
+`UiCommand` channel.
 
-## Quickstart
+## What it is
 
-### Build and Run
+- **wgpu scene graph** (`src/render.rs`, ~43 KB) — hardware-accelerated
+  instanced quad rendering, `glyphon` font rendering, `resvg`/`tiny-skia`
+  SVG rasterization.
+- **Taffy flexbox layout** (`src/layout.rs`) — flexbox layout computed in
+  Rust.
+- **QuickJS runtime** (`src/runtime.rs`, `src/runtime.js`) — JS host
+  communicating via non-blocking channels with the main loop.
+- **Telemetry dashboard** — single-page live dashboard with performance
+  meters (CPU, FPS, RAM, GPU VRAM), latency diagnostics, and service
+  status indicators.
+- **Python IPC bridge** — socket server on port 9090 for external
+  automation, snapshot capture, dashboard toggling, and shutdown
+  (`python/nativefy.py` client).
+
+## Build and run
+
 ```bash
-# Build release binary
 cargo build --release
-
-# Run with virtual display (headless Linux)
-xvfb-run -a cargo run --release
-
-# Run in headless benchmark mode
+xvfb-run -a cargo run --release   # headless Linux
 BENCHMARK_MODE=1 cargo run --release
 ```
 
-### End-to-End Test Suite
-```bash
-npm install
-npm run benchmark
-npm run test:e2e
-```
+End-to-end tests: `npm install && npm run test:e2e` (see `package.json`).
 
-### Python IPC Client
-```python
-from python.nativefy import NativeUI
+## Status
 
-ui = NativeUI()
-ui.toggle_dashboard()
-ui.screenshot("output.png")
-ui.shutdown()
-```
+Experimental pre-release (1.0.0-rc.1), actively developed through
+November 2026 (last commit 2026-11-12). The core runtime — render,
+layout, JS host, Python bridge — is real code (~135 KB of Rust in
+`src/`). Performance and self-healing claims in the project's own
+docs (`PERFORMANCE.md`, `TODO.md`) are self-reported and not
+independently verified here. No stable release, no published crates,
+no downstream users documented.
